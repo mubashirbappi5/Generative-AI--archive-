@@ -11,3 +11,4 @@ faiss-cpu
 requests
 tiktoken
 langchain-google-genai
+langchain_huggingface

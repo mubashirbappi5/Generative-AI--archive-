@@ -9,11 +9,12 @@ load_dotenv()
 # Initialize Gemini model
 model = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
-    temperature=0.7
+    temperature=0,
+    max_tokens=20,
 )
 
 # Send prompt
-response = model.invoke("What is Generative AI?")
+response = model.invoke("write a poem about the beauty of nature.")
 
 # Print response
 print(response.content)
