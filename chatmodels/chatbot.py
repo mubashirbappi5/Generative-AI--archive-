@@ -21,6 +21,8 @@ system_message = SystemMessage(
     content="You are a helpful AI assistant. Answer clearly and accurately."
 )
 
+context_message = []
+
 print("Model loaded successfully!")
 print("----------------------- Our Chatbot -----------------------")
 
@@ -31,11 +33,15 @@ while True:
         print("Bot: Goodbye!")
         break
 
-    messages = [
-        system_message,
-        HumanMessage(content=prompt)
-    ]
+
+    context_message.append(HumanMessage(content=prompt))
+
+    
+    messages = [system_message] + context_message
 
     response = chat_model.invoke(messages)
+
+   
+    context_message.append(response)
 
     print("Bot:", response.content)
