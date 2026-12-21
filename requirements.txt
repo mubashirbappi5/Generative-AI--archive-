@@ -1,0 +1,12 @@
+
+langchain
+langchain-core
+langchain-community
+langchain-mistralai
+python-dotenv
+fastapi
+uvicorn
+requests
+faiss-cpu
+requests
+tiktoken
