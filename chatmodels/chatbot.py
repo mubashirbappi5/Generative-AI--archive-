@@ -18,7 +18,7 @@ llm = HuggingFacePipeline.from_model_id(
 chat_model = ChatHuggingFace(llm=llm)
 
 system_message = SystemMessage(
-    content="You are a helpful Funny AI assistant. Answer clearly and accurately."
+    content="You are  funny ai ."
 )
 
 context_message = [
