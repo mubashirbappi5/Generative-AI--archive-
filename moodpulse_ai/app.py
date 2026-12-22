@@ -7,8 +7,8 @@ MODES = {
     "Sad Mode": {
         "emoji": "😢",
         "label": "😢 Sad Mode",
-        "color": "#3b82f6",
-        "soft_bg": "rgba(59, 130, 246, 0.10)",
+        "color": "#2563eb",
+        "pill_bg": "#eff6ff",
         "system_prompt": (
             "Roleplay as Eeyore, a sad crying character. "
             "Answer the user's question directly in a depressed, crying tone."
@@ -18,8 +18,8 @@ MODES = {
     "Funny Mode": {
         "emoji": "😂",
         "label": "😂 Funny Mode",
-        "color": "#f59e0b",
-        "soft_bg": "rgba(245, 158, 11, 0.12)",
+        "color": "#d97706",
+        "pill_bg": "#fffbeb",
         "system_prompt": (
             "You are a witty, playful, humorous friend. "
             "Answer the user message directly with humor and a funny remark."
@@ -29,8 +29,8 @@ MODES = {
     "Angry Mode": {
         "emoji": "😡",
         "label": "😡 Angry Mode",
-        "color": "#ef4444",
-        "soft_bg": "rgba(239, 68, 68, 0.10)",
+        "color": "#dc2626",
+        "pill_bg": "#fef2f2",
         "system_prompt": (
             "Roleplay as an angry, grumpy old man. "
             "Answer the user's question directly while yelling and complaining."
@@ -76,51 +76,106 @@ if "context_message" not in st.session_state:
 
 current_cfg = MODES[st.session_state.selected_mode]
 accent = current_cfg["color"]
-soft_bg = current_cfg["soft_bg"]
+pill_bg = current_cfg["pill_bg"]
 
 st.markdown(
     f"""
     <style>
+    .stApp {{
+        background-color: #ffffff;
+        color: #0d0d0d;
+    }}
+    header[data-testid="stHeader"] {{
+        background-color: #ffffff;
+    }}
     .block-container {{
-        max-width: 720px;
-        padding-top: 2.2rem;
-        padding-bottom: 2rem;
+        max-width: 760px;
+        padding-top: 4rem;
+        padding-bottom: 6rem;
     }}
-    .app-header {{
-        text-align: center;
-        margin-bottom: 1.1rem;
+    .cgpt-topbar {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 0.85rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid #e5e7eb;
     }}
-    .app-title {{
-        font-size: 2.1rem;
-        font-weight: 800;
-        letter-spacing: -0.03em;
-        margin: 0;
+    .cgpt-brand {{
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #0d0d0d;
+        letter-spacing: -0.01em;
     }}
-    .app-subtitle {{
-        font-size: 0.95rem;
-        opacity: 0.72;
-        margin-top: 0.25rem;
-        margin-bottom: 0.75rem;
-    }}
-    .active-pill {{
-        display: inline-block;
-        padding: 0.28rem 0.85rem;
-        border-radius: 999px;
+    .cgpt-mode-tag {{
         font-size: 0.82rem;
         font-weight: 600;
         color: {accent};
-        background: {soft_bg};
+        background: {pill_bg};
+        padding: 0.28rem 0.85rem;
+        border-radius: 999px;
         border: 1px solid {accent};
     }}
-    div[data-testid="stSegmentedControl"] {{
-        display: flex;
-        justify-content: center;
-        margin-bottom: 1rem;
+    .cgpt-empty {{
+        text-align: center;
+        margin-top: 16vh;
+        margin-bottom: 2rem;
+    }}
+    .cgpt-empty h1 {{
+        font-size: 1.9rem;
+        font-weight: 600;
+        color: #0d0d0d;
+        margin-bottom: 0.4rem;
+    }}
+    .cgpt-empty p {{
+        font-size: 0.95rem;
+        color: #6b7280;
+        margin: 0;
     }}
     div[data-testid="stChatMessage"] {{
-        border-radius: 14px;
+        background: transparent;
+        color: #0d0d0d;
+        padding: 0.65rem 0.25rem;
+    }}
+    div[data-testid="stChatMessage"] p {{
+        color: #0d0d0d;
+    }}
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) {{
+        background-color: #f4f4f4;
+        border-radius: 18px;
         padding: 0.75rem 1rem;
-        border-left: 3px solid {accent};
+        margin: 0.4rem 0;
+    }}
+    div[data-testid="stBottom"] {{
+        background-color: #ffffff;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 0.65rem;
+        padding-bottom: 0.8rem;
+    }}
+    div[data-testid="stBottom"] > div {{
+        background-color: #ffffff;
+    }}
+    div[data-testid="stBottom"] div[data-baseweb="select"] > div {{
+        background-color: #f4f4f4;
+        border: 1px solid #e5e7eb;
+        border-radius: 24px;
+        color: #0d0d0d;
+        min-height: 46px;
+    }}
+    div[data-testid="stBottom"] div[data-baseweb="select"] span {{
+        color: #0d0d0d !important;
+    }}
+    div[data-testid="stChatInput"] > div {{
+        background-color: #f4f4f4 !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 24px !important;
+    }}
+    div[data-testid="stChatInput"] textarea {{
+        background-color: transparent !important;
+        color: #0d0d0d !important;
+    }}
+    div[data-testid="stChatInput"] textarea::placeholder {{
+        color: #6b7280 !important;
     }}
     </style>
     """,
@@ -129,40 +184,54 @@ st.markdown(
 
 st.markdown(
     f"""
-    <div class="app-header">
-        <div class="app-title">🎭 MoodPulse AI</div>
-        <div class="app-subtitle">One chatbot, three moods — switch anytime.</div>
-        <span class="active-pill">Active: {current_cfg["label"]}</span>
+    <div class="cgpt-topbar">
+        <div class="cgpt-brand">🎭 MoodPulse AI</div>
+        <div class="cgpt-mode-tag">{current_cfg["label"]}</div>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-mode_names = list(MODES.keys())
-chosen_mode = st.segmented_control(
-    "Mode",
-    options=mode_names,
-    default=st.session_state.selected_mode,
-    selection_mode="single",
-    required=True,
-    format_func=lambda m: MODES[m]["label"],
-    label_visibility="collapsed",
-)
+chat_model = load_chat_model()
 
-if chosen_mode and chosen_mode != st.session_state.selected_mode:
+if not st.session_state.chat_history:
+    st.markdown(
+        """
+        <div class="cgpt-empty">
+            <h1>What's on your mind?</h1>
+            <p>Select a mood from the dropdown below and start chatting.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+for role, avatar, content in st.session_state.chat_history:
+    with st.chat_message(role, avatar=avatar):
+        st.markdown(content)
+
+mode_names = list(MODES.keys())
+
+with st.bottom:
+    col_mode, col_input = st.columns([1.35, 3.65], vertical_alignment="center")
+    with col_mode:
+        chosen_mode = st.selectbox(
+            "Mood",
+            options=mode_names,
+            index=mode_names.index(st.session_state.selected_mode),
+            format_func=lambda m: MODES[m]["label"],
+            label_visibility="collapsed",
+        )
+    with col_input:
+        prompt = st.chat_input(f"Message {current_cfg['label']}...")
+
+if chosen_mode != st.session_state.selected_mode:
     st.session_state.selected_mode = chosen_mode
     st.session_state.context_message = [
         SystemMessage(content=MODES[chosen_mode]["system_prompt"])
     ]
     st.rerun()
 
-chat_model = load_chat_model()
-
-for role, avatar, content in st.session_state.chat_history:
-    with st.chat_message(role, avatar=avatar):
-        st.markdown(content)
-
-if prompt := st.chat_input(f"Message {current_cfg['label']}..."):
+if prompt:
     st.session_state.chat_history.append(("user", "🧑", prompt))
     with st.chat_message("user", avatar="🧑"):
         st.markdown(prompt)
