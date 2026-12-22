@@ -73,6 +73,9 @@ class MovieExtraction(BaseModel):
     )
 
 
+parser = PydanticOutputParser(pydantic_object=MovieExtraction)
+
+
 # 2. Load Model
 
 llm = HuggingFacePipeline.from_model_id(
@@ -92,46 +95,9 @@ chat_model = ChatHuggingFace(llm=llm)
 # 3. Create Prompt
 
 extraction_prompt = ChatPromptTemplate.from_messages([
-    (
-        "system",
-        """
-        You are an expert movie information extraction assistant.
-
-        Analyze the provided raw movie description and extract
-        all relevant movie information.
-
-        Your responsibilities:
-
-        1. Identify the movie title and release year.
-        2. Extract movie genres.
-        3. Identify directors, actors, actresses, writers and composers.
-        4. Extract ratings and their sources.
-        5. Identify the main plot and storyline.
-        6. Identify the major themes.
-        7. Extract awards if mentioned.
-        8. Generate relevant keywords.
-        9. Generate a concise summary in 2-4 sentences.
-
-        IMPORTANT RULES:
-
-        - Extract only information supported by the input.
-        - Never invent missing information.
-        - Do not confuse actors with characters.
-        - Do not confuse directors with writers.
-        - Use an empty list for missing list information.
-        - Use null for missing optional values.
-        - Keep the plot and summary concise.
-        """
-    ),
-    (
-        "human",
-        """
-        Extract movie information from this paragraph:
-
-        {paragraph}
-        """
-    )
-])
+    ('system', """ Extract the following information from the peragraph{format_instructions}"""), 
+    ('human', "{paragraph}"),]
+)
 
 
 # 4. User Input
@@ -142,7 +108,8 @@ paragraph = input("Enter movie information:\n")
 # 5. Generate Response
 
 final_prompt = extraction_prompt.invoke({
-    "paragraph": paragraph
+    "paragraph": paragraph,
+    "format_instructions": parser.get_format_instructions()
 })
 
 response = chat_model.invoke(final_prompt)
