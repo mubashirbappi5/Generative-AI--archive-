@@ -115,3 +115,7 @@ final_prompt = extraction_prompt.invoke({
 response = chat_model.invoke(final_prompt)
 
 print(response.content)
+
+movie_info = parser.parse(response.content)
+print("\n--- Extracted Movie Information ---")
+print(movie_info)
