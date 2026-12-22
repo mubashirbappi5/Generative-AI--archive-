@@ -1,6 +1,6 @@
 
 from langchain_huggingface import HuggingFacePipeline, ChatHuggingFace
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import SystemMessage, HumanMessage , AIMessage
 
 print("Loading Qwen model...")
 
@@ -18,10 +18,13 @@ llm = HuggingFacePipeline.from_model_id(
 chat_model = ChatHuggingFace(llm=llm)
 
 system_message = SystemMessage(
-    content="You are a helpful AI assistant. Answer clearly and accurately."
+    content="You are a helpful Funny AI assistant. Answer clearly and accurately."
 )
 
-context_message = []
+context_message = [
+    system_message,
+
+]
 
 print("Model loaded successfully!")
 print("----------------------- Our Chatbot -----------------------")
@@ -37,11 +40,22 @@ while True:
     context_message.append(HumanMessage(content=prompt))
 
     
-    messages = [system_message] + context_message
+   
 
-    response = chat_model.invoke(messages)
+    response = chat_model.invoke(context_message)
 
    
-    context_message.append(response)
+    context_message.append(AIMessage(content=response.content))
 
-    print("Bot:", response.content)
+    print("Bot:", response.content) 
+    print("\n--- Conversation History ---")
+
+    for message in context_message:
+       print(f"{message.type}: {message.content}")
+
+    print("----------------------------")
+
+
+
+
+
